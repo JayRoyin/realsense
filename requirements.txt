@@ -1,0 +1,37 @@
+# ============================================================================
+#  RealSense Exhibition Hall 3D Gaussian Splatting — Python Dependencies
+# ============================================================================
+#
+#  Install:
+#    pip install -r requirements.txt
+#
+#  For full CUDA support (diff-gaussian-rasterization), see:
+#    tools/gaussian-splatting/requirements.txt
+# ============================================================================
+
+# ── Intel RealSense SDK Python bindings ──────────────────────────────────────
+pyrealsense2>=2.55.1.6486
+
+# ── Computer Vision / Image Processing ───────────────────────────────────────
+opencv-python>=4.9.0
+numpy>=1.26.0
+Pillow>=10.0.0
+
+# ── Progress & CLI ────────────────────────────────────────────────────────────
+tqdm>=4.66.0
+rich>=13.0.0
+
+# ── Scientific / Data ─────────────────────────────────────────────────────────
+scipy>=1.12.0
+matplotlib>=3.8.0    # depth map visualisation
+
+# ── 3D File Formats ───────────────────────────────────────────────────────────
+open3d>=0.18.0       # PLY/PCD inspection and visualisation
+
+# ── Optional: SLAM fallback for texture-poor environments ────────────────────
+# pyorbslam3           # requires manual build; see docs/slam_fallback.md
+
+# ── 3D Gaussian Splatting training (reference only, install via gs-splatting repo)
+# torch>=2.0.1+cu118
+# torchvision>=0.15.2+cu118
+# plyfile>=0.9

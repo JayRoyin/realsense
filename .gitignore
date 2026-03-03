@@ -1,0 +1,98 @@
+# =============================================================================
+#  RealSense Exhibition Hall 3D Gaussian Splatting — .gitignore
+# =============================================================================
+
+# ─────────────────────────── Python ───────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# PyCharm / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# ─────────────────────────── Data & Outputs ───────────────────────────────────
+# Recorded bag files (usually very large)
+data/raw_bags/*.bag
+data/raw/*.bag
+
+# Extracted frames (large)
+data/images/*.jpg
+data/images/*.png
+data/images/*.jpeg
+data/depth/*.png
+
+# COLMAP outputs
+data/colmap/
+data/colmap_output/
+data/colmap/database.db
+
+# Trained models (large binary files)
+output/models/*
+output/renders/*
+*.ply
+*.ply.bin
+
+# Gaussian Splatting intermediate
+gaussian-splatting/__pycache__/
+gaussian-splatting/output/
+gaussian-splatting/*.ply
+
+# ─────────────────────────── Logs & Temp ─────────────────────────────────────
+*.log
+*.tmp
+*.temp/
+.DS_Store
+Thumbs.db
+
+# ─────────────────────────── CUDA / Build ───────────────────────────────────
+*.o
+*.a
+*.so
+CMakeLists.txt.user
+cmake-build-*/
+build/
+Makefile
+
+# ─────────────────────────── Documentation ──────────────────────────────────
+docs/_build/
+site/
+
+# ─────────────────────────── NOTICES ────────────────────────────────────────
+# Keep these files
+!.gitignore
+!README.md
+!LICENSE
+!requirements.txt
+!NOTICE
