@@ -96,10 +96,14 @@ echo ""
 
 # ─────────────────────── Step 1: Feature Extraction ───────────────────────────
 echo "▶  [1/3] Feature extraction (SIFT) ..."
+
+# NOTE: Must use PINHOLE camera model for 3D Gaussian Splatting compatibility
+# 3DGS only supports PINHOLE or SIMPLE_PINHOLE (undistorted cameras)
 colmap feature_extractor \
   --database_path "$COLMAP_DB" \
   --image_path    "$IMAGES_DIR" \
   --ImageReader.single_camera 1 \
+  --ImageReader.camera_model PINHOLE \
   --SiftExtraction.use_gpu 1 \
   --SiftExtraction.max_image_size 3200 \
   --SiftExtraction.max_num_features 8192 \

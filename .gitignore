@@ -52,17 +52,24 @@ data/images/*.jpg
 data/images/*.png
 data/images/*.jpeg
 data/depth/*.png
+data/images_small/
+data/images_subset/
 
 # COLMAP outputs
 data/colmap/
 data/colmap_output/
 data/colmap/database.db
+data/colmap_all.db
+data/colmap_subset.db
+data/sparse_all/
+data/sparse_subset/
 
 # Trained models (large binary files)
 output/models/*
 output/renders/*
 *.ply
 *.ply.bin
+test_gaussians.ply
 
 # Gaussian Splatting intermediate
 gaussian-splatting/__pycache__/

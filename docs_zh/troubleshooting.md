@@ -141,7 +141,37 @@ RuntimeError: Couldn't resolve requests
 
 **解决方案：**
 
-**方法 1：运行权限修复脚本（推荐）**
+**方法 1：conda 环境自动修复（推荐 - 一次性设置，永久生效）**
+
+创建 conda 激活脚本，每次激活环境时自动修复 IMU 权限：
+```bash
+mkdir -p /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/
+
+cat > /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh << 'EOF'
+#!/bin/bash
+# Auto-fix RealSense IMU permissions on conda env activation
+
+for dev in /sys/bus/iio/devices/iio:device*; do
+    if [ -f "$dev/name" ]; then
+        name=$(cat "$dev/name" 2>/dev/null)
+        if [[ "$name" == *"accelerometer"* ]] || [[ "$name" == *"gyro"* ]]; then
+            chmod -R 777 "$dev" 2>/dev/null
+        fi
+    fi
+done
+EOF
+
+chmod +x /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh
+```
+
+现在只要激活 conda 环境，IMU 权限就会自动修复：
+```bash
+conda activate realsense-gs
+# IMU 权限已自动修复
+python src/capture/bag_recorder.py --output data/raw/test.bag --duration 60
+```
+
+**方法 2：运行权限修复脚本（每次录制前）**
 ```bash
 # 每次录制前运行
 bash tools/fix_realsense_imu.sh
@@ -151,14 +181,14 @@ echo 'bash /home/qstdc/Royin_Project/realsense/tools/fix_realsense_imu.sh' >> ~/
 source ~/.bashrc
 ```
 
-**方法 2：创建 udev 规则**
+**方法 3：创建 udev 规则**
 ```bash
 sudo cp tools/99-realsense.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-**方法 3：快速解决 — 禁用 IMU**
+**方法 4：快速解决 — 禁用 IMU**
 ```bash
 python src/capture/bag_recorder.py --output data/raw/test.bag --duration 60 --no-imu
 ```

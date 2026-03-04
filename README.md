@@ -71,6 +71,13 @@ Full environment setup guide: [Environment Setup](docs/environment_setup.md)
 
 Includes: Conda environment, Python dependencies, Intel RealSense SDK, COLMAP, and 3D Gaussian Splatting CUDA extensions.
 
+> **Note**: This project uses Git submodules. To clone the repository with all submodules:
+> ```bash
+> git clone --recursive https://github.com/<your-org>/realsense-exhibition-gs.git
+> # Or if already cloned:
+> git submodule update --init --recursive
+> ```
+
 ### 📸 2. Data Capture
 
 Connect D455 to your laptop and record a .bag file:
@@ -177,6 +184,11 @@ Having trouble? Check our [Troubleshooting Guide](docs/troubleshooting.md) for s
 - COLMAP reconstruction failures
 - Memory issues during training
 - D455 detection problems
+
+> **Data Management**: Large data files (images, COLMAP databases, trained models) are excluded from Git via `.gitignore`.
+> - **Images**: Place your extracted frames in `data/images/`
+> - **COLMAP**: Output will be generated in `data/colmap_output/`
+> - **Models**: Trained models will be saved to `output/models/`
 
 ---
 

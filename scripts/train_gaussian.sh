@@ -38,6 +38,7 @@ RESOLUTION=-1       # -1 = auto (use native resolution)
 TEST_ITERATIONS="7000 15000 30000"
 SAVE_ITERATIONS="7000 15000 30000"
 IMAGES_SUBDIR="images"
+EXPORT_PLY=true      # Export to PLY for Blender visualization
 EXTRA_ARGS=""
 
 # ─────────────────── Parse Arguments ──────────────────────────────────────────
@@ -48,6 +49,7 @@ while [[ $# -gt 0 ]]; do
     --iters)     ITERATIONS="$2";   shift 2 ;;
     --gs-repo)   GS_REPO="$2";      shift 2 ;;
     --resolution) RESOLUTION="$2"; shift 2 ;;
+    --no-export)  EXPORT_PLY=false;  shift ;;
     --help|-h)
       grep '^#' "$0" | sed 's/^# \?//'
       exit 0 ;;
@@ -141,6 +143,28 @@ echo "✅  Training complete"
 echo "    Duration : ${MINUTES}m ${SECONDS}s"
 echo "    Model    : $OUTPUT_DIR/point_cloud/iteration_${ITERATIONS}/point_cloud.ply"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+if [[ "$EXPORT_PLY" == "true" ]]; then
+  echo ""
+  echo "▶  Exporting PLY for Blender..."
+  PLY_OUTPUT="$OUTPUT_DIR/scene.ply"
+  python "${PROJECT_ROOT}/src/export_ply.py" \
+    --model_path "$OUTPUT_DIR" \
+    --output "$PLY_OUTPUT" \
+    --iteration "$ITERATIONS" 2>/dev/null || true
+  
+  if [[ -f "$PLY_OUTPUT" ]]; then
+    echo "    ✓ PLY exported: $PLY_OUTPUT"
+    echo ""
+    echo "  To view in Blender:"
+    echo "    1. Install 3DGS Render addon:"
+    echo "       https://github.com/Kiri-Innovation/3dgs-render-blender-addon"
+    echo "    2. Blender: File > Import > 3DGS (.ply)"
+  else
+    echo "    ⚠ PLY export skipped (may need --iteration parameter)"
+  fi
+fi
+
 echo ""
 echo "Viewing options:"
 echo "  1. SIBR Viewer (desktop):"
@@ -150,5 +174,5 @@ echo ""
 echo "  2. Web viewer (browser-based):"
 echo "       See docs/web_deployment.md for Three.js / SuperSplat instructions"
 echo ""
-echo "  3. Unity VR integration:"
-echo "       See docs/vr_deployment.md"
+echo "  3. Blender (3DGS Render addon):"
+echo "       Use the exported PLY file (see docs/blender_integration.md)"

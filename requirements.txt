@@ -10,23 +10,24 @@
 # ============================================================================
 
 # ── Intel RealSense SDK Python bindings ──────────────────────────────────────
-pyrealsense2>=2.55.1.6486
+pyrealsense2==2.55.1.6486
 
 # ── Computer Vision / Image Processing ───────────────────────────────────────
-opencv-python>=4.9.0
-numpy>=1.26.0
-Pillow>=10.0.0
+opencv-python==4.9.0.80
+numpy==1.26.4
+Pillow==10.3.0
 
 # ── Progress & CLI ────────────────────────────────────────────────────────────
-tqdm>=4.66.0
-rich>=13.0.0
+tqdm==4.66.2
+rich==13.7.1
 
 # ── Scientific / Data ─────────────────────────────────────────────────────────
-scipy>=1.12.0
-matplotlib>=3.8.0    # depth map visualisation
+scipy==1.12.0
+matplotlib==3.8.3    # depth map visualisation
 
 # ── 3D File Formats ───────────────────────────────────────────────────────────
-open3d>=0.18.0       # PLY/PCD inspection and visualisation
+open3d==0.18.0       # PLY/PCD inspection and visualisation
+plyfile==0.9         # PLY file writing for Blender export
 
 # ── Optional: SLAM fallback for texture-poor environments ────────────────────
 # pyorbslam3           # requires manual build; see docs/slam_fallback.md

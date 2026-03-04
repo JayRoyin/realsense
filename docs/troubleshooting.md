@@ -141,7 +141,43 @@ RuntimeError: Couldn't resolve requests
 
 **Solutions:**
 
-**Method 1: Create udev rules (Recommended)**
+**Method 1: Conda Environment Auto-Fix (Recommended - One-time setup, permanent solution)**
+
+Create a conda activation script that automatically fixes IMU permissions every time you activate the environment:
+```bash
+mkdir -p /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/
+
+cat > /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh << 'EOF'
+#!/bin/bash
+# Auto-fix RealSense IMU permissions on conda env activation
+
+for dev in /sys/bus/iio/devices/iio:device*; do
+    if [ -f "$dev/name" ]; then
+        name=$(cat "$dev/name" 2>/dev/null)
+        if [[ "$name" == *"accelerometer"* ]] || [[ "$name" == *"gyro"* ]]; then
+            chmod -R 777 "$dev" 2>/dev/null
+        fi
+    fi
+done
+EOF
+
+chmod +x /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh
+```
+
+Now whenever you activate the conda environment, IMU permissions are automatically fixed:
+```bash
+conda activate realsense-gs
+# IMU permissions auto-fixed!
+python src/capture/bag_recorder.py --output data/raw/test.bag --duration 60
+```
+
+**Method 2: Run Permission Fix Script (Before Each Recording)**
+```bash
+# Run before each recording
+bash tools/fix_realsense_imu.sh
+```
+
+**Method 3: Create udev rules**
 ```bash
 # Create rules file
 sudo tee /etc/udev/rules.d/99-realsense.rules << 'EOF'
@@ -162,14 +198,14 @@ sudo udevadm trigger
 # Unplug and replug D455 USB cable
 ```
 
-**Method 2: Quick Fix - Disable IMU**
+**Method 4: Quick Fix - Disable IMU**
 
 If you don't want to deal with permissions, use `--no-imu` to skip IMU recording:
 ```bash
 python src/capture/bag_recorder.py --output data/raw_bags/test.bag --duration 60 --no-imu
 ```
 
-**Method 3: Manual Permission Setting**
+**Method 5: Manual Permission Setting**
 
 ```bash
 # Find IIO device path

@@ -71,6 +71,13 @@ flowchart TD
 
 包含：Conda 环境、Python 依赖、Intel RealSense SDK、COLMAP 和 3D 高斯溅射 CUDA 扩展。
 
+> **注意**：本项目使用了 Git 子模块。克隆仓库时请包含所有子模块：
+> ```bash
+> git clone --recursive https://github.com/<your-org>/realsense-exhibition-gs.git
+> # 如果已经克隆：
+> git submodule update --init --recursive
+> ```
+
 ### 📸 2. 数据采集 [[DOC]](/docs_zh/capture.md)
 
 连接 D455 到笔记本并录制 .bag 文件：
@@ -175,6 +182,11 @@ realsense/
 - COLMAP 重建失败
 - 训练时内存不足
 - D455 检测问题
+
+> **数据管理**：大型数据文件（图像、COLMAP 数据库、训练模型）已通过 `.gitignore` 排除。
+> - **图像**：请将提取的帧放入 `data/images/`
+> - **COLMAP**：输出将生成在 `data/colmap_output/`
+> - **模型**：训练好的模型将保存在 `output/models/`
 
 ---
 

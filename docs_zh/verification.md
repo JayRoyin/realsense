@@ -10,11 +10,12 @@
 | 2. Python 依赖安装 | ✅ 通过 | pyrealsense2, opencv-python, numpy, etc. |
 | 3. PyTorch + CUDA | ✅ 通过 | torch 2.10.0 + CUDA 12.8 |
 | 4. CUDA 扩展编译 | ✅ 通过 | diff-gaussian-rasterization, simple-knn |
-| 5. D455 录制（带 IMU） | ✅ 通过 | 需要先运行 fix_realsense_imu.sh |
+| 5. D455 录制（带 IMU） | ✅ 通过 | conda 环境激活时自动修复权限 |
 | 6. 帧提取 | ✅ 通过 | 54 帧提取成功 |
 | 7. COLMAP 特征提取 | ✅ 通过 | CPU 模式，54 帧 ~1500 特征/帧 |
 | 8. COLMAP 特征匹配 | ✅ 通过 | Sequential matching |
 | 9. COLMAP 稀疏重建 | ✅ 通过 | 生成 sparse/0 模型 |
+| 10. 环境验证脚本 | ✅ 通过 | 8/8 检查通过 |
 
 ## ⚠️ 需要注意的问题
 
@@ -22,15 +23,62 @@
 
 D455 的 IMU 需要特殊权限。解决方案：
 
-**方法 1：运行权限修复脚本（每次录制前）**
+**方法 1：conda 环境自动修复（推荐 - 一次性设置，永久生效）**
+
+创建 conda 激活脚本，每次激活环境时自动修复 IMU 权限：
 ```bash
+mkdir -p /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/
+
+cat > /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh << 'EOF'
+#!/bin/bash
+# Auto-fix RealSense IMU permissions on conda env activation
+
+for dev in /sys/bus/iio/devices/iio:device*; do
+    if [ -f "$dev/name" ]; then
+        name=$(cat "$dev/name" 2>/dev/null)
+        if [[ "$name" == *"accelerometer"* ]] || [[ "$name" == *"gyro"* ]]; then
+            chmod -R 777 "$dev" 2>/dev/null
+        fi
+    fi
+done
+EOF
+
+chmod +x /home/qstdc/anaconda3/envs/realsense-gs/etc/conda/activate.d/fix_realsense_imu.sh
+```
+
+现在只要激活 conda 环境，IMU 权限就会自动修复：
+```bash
+conda activate realsense-gs
+# IMU 权限已自动修复
+python src/capture/bag_recorder.py --output data/raw/test.bag --duration 60
+```
+
+**方法 2：运行权限修复脚本（每次录制前）**
+```bash
+# 每次录制前运行
 bash tools/fix_realsense_imu.sh
 ```
 
-**方法 2：添加到 bashrc 自动运行**
+### 环境验证脚本
+
+运行以下命令验证环境是否完整配置：
 ```bash
-echo 'bash /home/qstdc/Royin_Project/realsense/tools/fix_realsense_imu.sh' >> ~/.bashrc
-source ~/.bashrc
+# 方法 1：使用 conda run
+conda run -n realsense-gs python tools/verify_environment.py
+
+# 方法 2：直接使用环境 Python
+/home/qstdc/anaconda3/envs/realsense-gs/bin/python tools/verify_environment.py
+```
+
+预期输出：
+```
+Result: 8/8 checks passed
+
+✓ Environment is ready! You can now:
+    1. python src/capture/bag_recorder.py --output data/raw/test.bag --duration 120
+    2. python src/preprocess/extract_frames.py --bag data/raw/test.bag --output data/images
+    3. ./scripts/run_colmap.sh
+    4. ./scripts/train_gaussian.sh --scene data
 ```
 
 ### COLMAP 相机模型
